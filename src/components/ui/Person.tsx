@@ -1,4 +1,5 @@
 import React, { CSSProperties } from "react";
+import { useT } from "../../i18n";
 import "./Person.css";
 
 export interface PersonColors {
@@ -49,6 +50,7 @@ const Person: React.FC<PersonProps> = ({
   className = "",
   style,
 }) => {
+  const t = useT();
   const c = { ...defaultColors, ...colors };
 
   const stageStyle: CSSVars = {
@@ -72,7 +74,7 @@ const Person: React.FC<PersonProps> = ({
       className={`person-stage ${className}`.trim()}
       style={stageStyle}
       role="img"
-      aria-label="Illustration of a smiling person with brown hair and blue glasses"
+      aria-label={t.a11y.person}
     >
       <div className="person">
         <div className="person__head">

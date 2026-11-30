@@ -1,5 +1,6 @@
 import { useRef } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
+import { useT } from "../i18n";
 import "./Quotes.css";
 
 export type QuotesProps = {
@@ -13,12 +14,12 @@ export type QuotesProps = {
  * it sweeps over the text as the quote moves up into the middle of the
  * screen, and goes back when you scroll back up (see .quote__text in Quotes.css).
  *
- * PLACEHOLDER: swap the default quote and author for your own.
+ * The default quote and author come from the translations (src/i18n).
  */
-export default function Quotes({
-  quote = "I love what I'm doing, hope you like it too.",
-  author = "Someone wise",
-}: QuotesProps) {
+export default function Quotes(props: QuotesProps) {
+  const t = useT();
+  const quote = props.quote ?? t.quotes.quote;
+  const author = props.author ?? t.quotes.author;
   const ref = useRef<HTMLQuoteElement>(null);
   const reduceMotion = useReducedMotion();
   // 0 when the quote's top comes up past 85% of the screen's height,

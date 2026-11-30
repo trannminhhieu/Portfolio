@@ -1,6 +1,7 @@
 import type { CSSProperties, MouseEvent } from "react";
 import Person from "./ui/Person";
 import SolarSystem from "./ui/SolarSystem";
+import { useT } from "../i18n";
 import "./AboutMe.css";
 
 type Fact = {
@@ -26,14 +27,15 @@ export type AboutMeProps = {
  */
 export default function AboutMe({
   fullName = "Tran Minh Hieu",
-  birthplace = "EARTH",
-  school = "Vietnamese-German University",
+  birthplace,
+  school,
   schoolUrl = "https://vgu.edu.vn",
 }: AboutMeProps) {
+  const { about } = useT();
   const facts: Fact[] = [
-    { label: "Hi, my name is", value: fullName },
-    { label: "I was born in a lovely place called", value: birthplace, striped: true },
-    { label: "I've done my Bachelor in", value: school, href: schoolUrl },
+    { label: about.nameLabel, value: fullName },
+    { label: about.birthplaceLabel, value: birthplace ?? about.birthplace, striped: true },
+    { label: about.schoolLabel, value: school ?? about.school, href: schoolUrl },
   ];
 
   return (
@@ -49,12 +51,12 @@ export default function AboutMe({
           <Person background="transparent" height="100%" scale={2.5} rotate={-30} />
         </div>
 
-        <p className="about__kicker">About me</p>
+        <p className="about__kicker">{about.kicker}</p>
 
         <dl className="about__facts">
           {facts.map((fact, i) => (
             <div
-              key={fact.label}
+              key={i}
               className={`about__fact about__fact--${i + 1}`}
             >
               <dt className="about__label">

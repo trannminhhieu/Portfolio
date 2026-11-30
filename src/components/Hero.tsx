@@ -1,12 +1,10 @@
 import HiCycle from "./ui/HiCycle";
 import Person from "./ui/Person";
+import { useT } from "../i18n";
 import "./Hero.css";
 
-export default function Hero({
-  tagline = "Hi there, let me tell you a bit about myself.",
-}: {
-  tagline?: string;
-}) {
+export default function Hero({ tagline }: { tagline?: string }) {
+  const t = useT();
   return (
     <section className="hero">
       <Person
@@ -19,10 +17,10 @@ export default function Hero({
         <h1 className="hero__title">
           <HiCycle /> Hieu.
         </h1>
-        <p className="hero__tagline">{tagline}</p>
+        <p className="hero__tagline">{tagline ?? t.hero.tagline}</p>
       </div>
       <div className="hero__scroll">
-        <span>Scroll</span>
+        <span>{t.hero.scroll}</span>
         <span className="hero__scroll-line" />
       </div>
     </section>

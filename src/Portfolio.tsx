@@ -1,4 +1,5 @@
 import NameTag from "./components/NameTag";
+import LanguageSwitch from "./components/LanguageSwitch";
 import Hero from "./components/Hero";
 import AboutMe from "./components/AboutMe";
 import FavThings from "./components/FavThings";
@@ -18,6 +19,7 @@ export default function Portfolio() {
       }}
     >
       <NameTag name="tr.mihi" />
+      <LanguageSwitch />
       <Hero />
       <AboutMe />
       <FavThings />
