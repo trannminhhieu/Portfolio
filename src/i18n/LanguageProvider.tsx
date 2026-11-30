@@ -1,11 +1,9 @@
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
-import en, { type Translation } from "./en";
-import vi from "./vi";
-import ja from "./ja";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { LanguageContext } from "./context";
+import { translations, type Language } from "./translations";
 
-/** In the order the language switch cycles through them */
-export const translations = { en, vi, ja } satisfies Record<string, Translation>;
-export type Language = keyof typeof translations;
+// Only the component lives in this file, so Vite's Fast Refresh keeps working
+// (see https://github.com/vitejs/vite-plugin-react/tree/main/packages/plugin-react#consistent-components-exports)
 
 const STORAGE_KEY = "language";
 
@@ -21,16 +19,7 @@ function initialLanguage(): Language {
   return browser && browser in translations ? (browser as Language) : "en";
 }
 
-type LanguageContextValue = {
-  language: Language;
-  setLanguage: (language: Language) => void;
-  /** the text in the current language */
-  t: Translation;
-};
-
-const LanguageContext = createContext<LanguageContextValue | null>(null);
-
-export function LanguageProvider({ children }: { children: ReactNode }) {
+export default function LanguageProvider({ children }: { children: ReactNode }) {
   const [language, setLanguageState] = useState<Language>(initialLanguage);
 
   const setLanguage = useCallback((next: Language) => {
@@ -53,12 +42,3 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     </LanguageContext.Provider>
   );
 }
-
-export function useLanguage() {
-  const value = useContext(LanguageContext);
-  if (!value) throw new Error("useLanguage must be used inside <LanguageProvider>");
-  return value;
-}
-
-/** Shortcut for the text in the current language. */
-export const useT = () => useLanguage().t;

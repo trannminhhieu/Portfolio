@@ -21,23 +21,11 @@
   margin: 0;
 }
 
-/* inline, so the highlighter follows the text line by line */
+/* the highlighter itself: <HighlightedText> (components/ui) */
 .quote__text {
-  display: inline;
-  margin: 0;
   font-family: "Gochi Hand", cursive;
   font-size: clamp(24px, 3.2vw, 40px);
   line-height: 1.5;
-  /* the highlighter stroke: light blue across the lower part of the line */
-  background-image: linear-gradient(
-    transparent 50%,
-    #e1fffe 50%,
-    #b0f8ff 85%,
-    transparent 85%,
-    transparent 100%
-  );
-  background-repeat: no-repeat;
-  background-size: 0% 100%; /* how much is drawn: set from Quotes.tsx while scrolling */
 }
 
 /* Gochi Hand has no Vietnamese accents, so Vietnamese gets another handwriting font

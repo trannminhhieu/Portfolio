@@ -1,0 +1,17 @@
+/* inline, so the highlighter follows the text line by line */
+.highlighted-text {
+  --highlight-from: #e1fffe; /* light blue */
+  --highlight-to: #b0f8ff;
+  display: inline;
+  margin: 0;
+  /* the highlighter stroke across the lower part of the line */
+  background-image: linear-gradient(
+    transparent 50%,
+    var(--highlight-from) 50%,
+    var(--highlight-to) 85%,
+    transparent 85%,
+    transparent 100%
+  );
+  background-repeat: no-repeat;
+  background-size: 0% 100%; /* how much is drawn: set from HighlightedText.tsx */
+}

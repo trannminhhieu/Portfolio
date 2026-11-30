@@ -1,0 +1,8 @@
+.zoomable-image {
+  cursor: pointer;
+}
+
+/* the photo's empty spot while it's in the Lightbox */
+.zoomable-image--away {
+  visibility: hidden;
+}

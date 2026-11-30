@@ -1,6 +1,6 @@
 import React, { CSSProperties } from "react";
 import { useT } from "../../i18n";
-import "./Person.css";
+import "../../styles/Person.css";
 
 export interface PersonColors {
   black?: string;

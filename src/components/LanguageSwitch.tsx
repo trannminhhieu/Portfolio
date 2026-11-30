@@ -1,5 +1,5 @@
 import { translations, useLanguage, type Language } from "../i18n";
-import "./LanguageSwitch.css";
+import "../styles/LanguageSwitch.css";
 
 /**
  * Button in the top-right corner showing the flag of the language the

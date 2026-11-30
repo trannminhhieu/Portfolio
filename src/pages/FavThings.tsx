@@ -1,5 +1,5 @@
-import Cassette from "./ui/Cassette";
-import "./FavThings.css";
+import Cassette from "../components/ui/Cassette";
+import "../styles/FavThings.css";
 
 /** Favourite things section. For now: a pure-CSS drawing of a mixtape. */
 export default function FavThings() {

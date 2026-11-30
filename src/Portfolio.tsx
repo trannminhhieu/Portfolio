@@ -1,10 +1,10 @@
 import NameTag from "./components/NameTag";
 import LanguageSwitch from "./components/LanguageSwitch";
-import Hero from "./components/Hero";
-import AboutMe from "./components/AboutMe";
-import FavThings from "./components/FavThings";
-import Frisbee from "./components/Frisbee";
-import Quotes from "./components/Quotes";
+import Hero from "./pages/Hero";
+import AboutMe from "./pages/AboutMe";
+import FavThings from "./pages/FavThings";
+import Frisbee from "./pages/Frisbee";
+import Quotes from "./pages/Quotes";
 import { THEME } from "./theme";
 import "./styles/global.css";
 
