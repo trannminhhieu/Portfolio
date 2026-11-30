@@ -1,5 +1,7 @@
-import { useLayoutEffect, useRef, type RefObject } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { createPortal } from "react-dom";
 import {
+  AnimatePresence,
   motion,
   useMotionValue,
   useReducedMotion,
@@ -7,6 +9,7 @@ import {
   useTransform,
   type MotionValue,
 } from "motion/react";
+import { useT } from "../i18n";
 import "./Frisbee.css";
 
 export type Chapter = {
@@ -23,80 +26,21 @@ export type Chapter = {
   imageAlt?: string;
 };
 
-/** The story, oldest first. PLACEHOLDERS: swap in your own years, texts and photos. */
-const CHAPTERS: Chapter[] = [
-  {
-    year: "2020",
-    title: "The first throw",
-    text: "My first ever Ultimate game, didn't do much, but was very fun.",
-    image: `${import.meta.env.BASE_URL}frisbee/first-time-throwing.jpg`,
-    imageAlt: "Short description of the photo",
-  },
-  {
-    year: "2022",
-    title: "Learning to flick",
-    text: "The pickup games, the backhands that wobbled, the moment the forehand finally clicked,\
-            weird pose though.",
-    image: `${import.meta.env.BASE_URL}frisbee/learning-to-flick.jpg`,
-    imageAlt: "Short description of the photo",
-  },
-  {
-    year: "2023",
-    title: "First International tournament",
-    text: "The first tournament: Going to big Leagues. The nerves, a score, for team Vietnam.",
-    image: `${import.meta.env.BASE_URL}frisbee/first-international-tournament.jpg`,
-    imageAlt: "Short description of the photo",
-  },
-  {
-    year: "2023",
-    title: "The MeKong Cup",
-    text: "The dream team I joined, the people on it, and what Spirit of the Game started to mean to me.",
-    image: `${import.meta.env.BASE_URL}frisbee/the-mekong-cup.jpg`,
-    imageAlt: "Short description of the photo",
-  },
-  {
-    year: "2023",
-    title: "Rsuit",
-    text: "Captain of the Offense Line. Hot headed, no time to chill.",
-    image: `${import.meta.env.BASE_URL}frisbee/Rsuit-2023.jpg`,
-    imageAlt: "Short description of the photo",
-  },
-  {
-    year: "2024",
-    title: "Friendly match",
-    text: "Play with some amzing peoples. Learn to control myself.",
-    image: `${import.meta.env.BASE_URL}frisbee/pretty-cool.jpg`,
-    imageAlt: "Short description of the photo",
-  },
-  {
-    year: "2025",
-    title: "Rsuit, two years on",
-    text: "Clutching, although we lose that game, but we showed what we can do.",
-    image: `${import.meta.env.BASE_URL}frisbee/Rsuit-2025.jpg`,
-    imageAlt: "Short description of the photo",
-  },
-  {
-    year: "2025",
-    title: "Banana Pick up",
-    text: "Winner Winner Banana Dinner.",
-    image: `${import.meta.env.BASE_URL}frisbee/banana-pickup.jpg`,
-    imageAlt: "Short description of the photo",
-  },
-  {
-    year: "2026",
-    title: "Third place in RSUIT",
-    text: "Yeah...ah..., first half was good, but second half was sh*t. \
-            Third time the charms, manage to win.",
-    image: `${import.meta.env.BASE_URL}frisbee/third-time-the-charm.jpg`,
-    imageAlt: "Short description of the photo",
-  },
-  {
-    year: "Now",
-    title: "Still throwing",
-    text: "Where frisbee is in your life today, and what's next.",
-    image: `${import.meta.env.BASE_URL}frisbee/still-throwing.jpg`,
-    imageAlt: "Short description of the photo",
-  },
+/**
+ * Photo of each chapter, oldest first, in the same order as the chapters'
+ * texts in src/i18n (en.ts, vi.ts). Leave an entry undefined for an empty frame.
+ */
+const PHOTOS: (string | undefined)[] = [
+  `${import.meta.env.BASE_URL}frisbee/first-time-throwing.jpg`,
+  `${import.meta.env.BASE_URL}frisbee/learning-to-flick.jpg`,
+  `${import.meta.env.BASE_URL}frisbee/first-international-tournament.jpg`,
+  `${import.meta.env.BASE_URL}frisbee/the-mekong-cup.jpg`,
+  `${import.meta.env.BASE_URL}frisbee/Rsuit-2023.jpg`,
+  `${import.meta.env.BASE_URL}frisbee/pretty-cool.jpg`,
+  `${import.meta.env.BASE_URL}frisbee/Rsuit-2025.jpg`,
+  `${import.meta.env.BASE_URL}frisbee/banana-pickup.jpg`,
+  `${import.meta.env.BASE_URL}frisbee/third-time-the-charm.jpg`,
+  `${import.meta.env.BASE_URL}frisbee/still-throwing.jpg`,
 ];
 
 
@@ -115,7 +59,10 @@ const CHAPTERS: Chapter[] = [
  *
  * Visitors who prefer reduced motion get the chapters stacked, nothing moves.
  */
-export default function Frisbee({ chapters = CHAPTERS }: { chapters?: Chapter[] }) {
+export default function Frisbee({ chapters: chaptersProp }: { chapters?: Chapter[] }) {
+  const { frisbee: text } = useT();
+  const chapters: Chapter[] =
+    chaptersProp ?? text.chapters.map((chapter, i) => ({ ...chapter, image: PHOTOS[i] }));
   const ref = useRef<HTMLElement>(null);
   const reduceMotion = useReducedMotion();
   // 0 when the pin starts (section top at the top of the screen),
@@ -140,6 +87,9 @@ export default function Frisbee({ chapters = CHAPTERS }: { chapters?: Chapter[] 
   );
   const pinRef = useRef<HTMLDivElement>(null);
   const kickerRef = useRef<HTMLParagraphElement>(null);
+  // the chapter whose photo is enlarged (see Lightbox), if any
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
+  const closePhoto = useCallback(() => setOpenIndex(null), []);
 
   return (
     <section
@@ -167,7 +117,7 @@ export default function Frisbee({ chapters = CHAPTERS }: { chapters?: Chapter[] 
           ref={kickerRef}
           style={reduceMotion ? undefined : { opacity: kickerOpacity }}
         >
-          Frisbee
+          {text.label}
         </motion.p>
         <ol className="frisbee__chapters">
           {chapters.map((chapter, i) => (
@@ -179,22 +129,24 @@ export default function Frisbee({ chapters = CHAPTERS }: { chapters?: Chapter[] 
               slots={slots}
               progress={scrollYProgress}
               still={!!reduceMotion}
+              enlarged={openIndex === i}
+              onEnlarge={() => setOpenIndex(i)}
             />
           ))}
         </ol>
       </div>
+      <Lightbox
+        chapter={openIndex === null ? null : chapters[openIndex]}
+        index={openIndex}
+        still={!!reduceMotion}
+        onClose={closePhoto}
+      />
     </section>
   );
 }
 
 /** How much scrolling (in % of the screen's height) the intro and each chapter get */
 const SCROLL_PER_SLOT = 125;
-
-/** The heading; its last word flies up and becomes the "Frisbee" label. */
-const HEADING_LEAD = "I REALLY LOVE";
-const HEADING_WORD = "FRISBEE";
-/** Smaller line that takes the heading's place once the word has flown up */
-const SUBLINE = "Let me tell you about my journey";
 
 /** Scroll slices the intro takes: the heading, then the subline */
 const INTRO_SLOTS = 2;
@@ -227,6 +179,9 @@ function Intro({
   kickerRef: RefObject<HTMLElement | null>;
 }) {
   // point f of the intro, in slices: 0–1 is the first slice, 1–2 the second
+  const { frisbee: text } = useT();
+  // the heading's last word flies up and becomes the label; the subline takes
+  // the heading's place once it has
   const at = (f: number) => f * slot;
 
   // the whole heading: in from below
@@ -285,8 +240,8 @@ function Intro({
   if (still) {
     return (
       <>
-        <h2 className="frisbee__heading">{`${HEADING_LEAD} ${HEADING_WORD}`}</h2>
-        <p className="frisbee__subline">{SUBLINE}</p>
+        <h2 className="frisbee__heading">{`${text.headingLead} ${text.headingWord}`}</h2>
+        <p className="frisbee__subline">{text.subline}</p>
       </>
     );
   }
@@ -295,21 +250,21 @@ function Intro({
     <div className="frisbee__intro">
       <motion.h2 className="frisbee__heading" style={{ opacity, y, visibility }}>
         <motion.span className="frisbee__heading-part" style={{ opacity: leadOpacity, y: leadY }}>
-          {HEADING_LEAD}
+          {text.headingLead}
         </motion.span>{" "}
         <motion.span
           ref={wordRef}
           className="frisbee__heading-part"
           style={{ x: wordX, y: wordY, scale: wordScale, opacity: wordOpacity }}
         >
-          {HEADING_WORD}
+          {text.headingWord}
         </motion.span>
       </motion.h2>
       <motion.p
         className="frisbee__subline"
         style={{ opacity: sublineOpacity, y: sublineY, visibility: sublineVisibility }}
       >
-        {SUBLINE}
+        {text.subline}
       </motion.p>
     </div>
   );
@@ -340,6 +295,8 @@ function ChapterCard({
   slots,
   progress,
   still,
+  enlarged,
+  onEnlarge,
 }: {
   chapter: Chapter;
   index: number;
@@ -348,7 +305,13 @@ function ChapterCard({
   slots: number;
   progress: MotionValue<number>;
   still: boolean;
+  /** the photo is shown in the Lightbox right now */
+  enlarged: boolean;
+  /** clicking the photo enlarges it */
+  onEnlarge: () => void;
 }) {
+  const { frisbee: text } = useT();
+  const enlargeLabel = text.enlargePhoto(chapter.imageAlt ?? chapter.title);
   const len = 1 / slots;
   const start = slot * len;
   const at = (f: number) => start + f * len; // point f (0–1) of this slice
@@ -373,16 +336,32 @@ function ChapterCard({
       className={`frisbee__chapter${index % 2 === 0 ? " frisbee__chapter--flip" : ""}`}
       style={still ? undefined : { opacity, y, visibility }}
     >
-      {chapter.image ? (
-        <img
-          className="frisbee__img"
+      {chapter.image && enlarged ? (
+        // keeps the photo's space while the photo itself is in the Lightbox
+        <div className="frisbee__img frisbee__img--away" aria-hidden="true" />
+      ) : chapter.image ? (
+        <motion.img
+          // same id as in the Lightbox: motion animates the photo between the two
+          layoutId={photoId(index)}
+          transition={zoomTransition(still)}
+          className="frisbee__img frisbee__img--zoomable"
           src={chapter.image}
           alt={chapter.imageAlt ?? ""}
           loading="lazy"
+          role="button"
+          tabIndex={0}
+          aria-label={enlargeLabel}
+          onClick={onEnlarge}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              onEnlarge();
+            }
+          }}
         />
       ) : (
         <div className="frisbee__img frisbee__img--empty" aria-hidden="true">
-          photo
+          {text.photoPlaceholder}
         </div>
       )}
       <div className="frisbee__body">
@@ -393,5 +372,97 @@ function ChapterCard({
         <p className="frisbee__text">{chapter.text}</p>
       </div>
     </motion.li>
+  );
+}
+
+/** Shared id of a chapter's photo in the timeline and in the Lightbox */
+const photoId = (index: number) => `frisbee-photo-${index}`;
+
+/** How the photo zooms between its spot and the middle of the screen */
+const zoomTransition = (still: boolean) =>
+  still ? { duration: 0 } : { duration: 0.5, ease: [0.76, 0, 0.24, 1] as const };
+
+/**
+ * A chapter's photo, enlarged in the middle of the screen over a dark
+ * backdrop, with the chapter's year and title under it. The photo zooms here
+ * from its spot in the timeline and back again on close (shared layoutId).
+ * Closes on a click anywhere or Escape; the page can't scroll while it's open.
+ * Rendered into <body>, outside the pinned section, so nothing clips it.
+ */
+function Lightbox({
+  chapter,
+  index,
+  still,
+  onClose,
+}: {
+  chapter: Chapter | null;
+  index: number | null;
+  still: boolean;
+  onClose: () => void;
+}) {
+  const open = chapter !== null && index !== null && !!chapter.image;
+  const dialogRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    // Escape closes; no scrolling underneath; focus moves into the dialog
+    // and back to what had it (the photo) on close
+    const previous = document.activeElement as HTMLElement | null;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    const html = document.documentElement;
+    const overflow = html.style.overflow;
+    html.style.overflow = "hidden";
+    window.addEventListener("keydown", onKey);
+    dialogRef.current?.focus();
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      html.style.overflow = overflow;
+      previous?.focus({ preventScroll: true });
+    };
+  }, [open, onClose]);
+
+  return createPortal(
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          key="backdrop"
+          className="frisbee-lightbox__backdrop"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={zoomTransition(still)}
+        />
+      )}
+      {open && (
+        <div
+          key="dialog"
+          ref={dialogRef}
+          className="frisbee-lightbox"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${chapter.year}: ${chapter.title}`}
+          tabIndex={-1}
+          onClick={onClose}
+        >
+          <motion.img
+            layoutId={photoId(index)}
+            transition={zoomTransition(still)}
+            className="frisbee-lightbox__img"
+            src={chapter.image}
+            alt={chapter.imageAlt ?? ""}
+          />
+          <motion.p
+            className="frisbee-lightbox__caption"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0, transition: { duration: 0.15 } }}
+            transition={still ? { duration: 0 } : { delay: 0.3, duration: 0.3 }}
+          >
+            {chapter.year} — {chapter.title}
+          </motion.p>
+        </div>
+      )}
+    </AnimatePresence>,
+    document.body,
   );
 }
