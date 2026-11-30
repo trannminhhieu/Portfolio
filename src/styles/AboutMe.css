@@ -109,25 +109,11 @@
   color: #e8590c;
 }
 
-/* birthplace: the text in horizontal color bands (pink, red, orange, green,
-   blue). The copies are full-width so they wrap exactly like the text. */
+/* birthplace: drawn in color bands by <StripedText> (components/ui) */
 .about__stripes {
-  position: relative;
-  display: inline-block;
-  isolation: isolate;
-  color: #2599d8; /* blue: the bottom band */
   font-family: "Oswald", sans-serif;
   text-transform: uppercase;
   font-size: 10vw;
-}
-
-.about__stripe {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  overflow: hidden;
-  pointer-events: none;
 }
 
 /* solar system behind the birthplace: a full-screen layer, so it is always
@@ -142,58 +128,6 @@
   align-items: center;
   justify-content: center;
   pointer-events: none;
-}
-
-/* links inside a fact (the school): keep the fact's color. On hover, colored
-   copies of the text appear stacked behind it and fan out with the mouse. */
-.about__link {
-  --mx: 0; /* mouse position in the link, -0.5 to 0.5; set by EchoLink */
-  --my: 0;
-  position: relative;
-  display: inline-block;
-  isolation: isolate; /* keep the copies' negative z-index inside the link */
-  color: inherit;
-  text-decoration: none;
-}
-
-/* a thin white outline separates the stacked layers from each other */
-.about__link-text,
-.about__echo {
-  -webkit-text-stroke: 0.25vw #ffffff;
-  paint-order: stroke fill;
-}
-
-.about__link-text {
-  position: relative;
-  z-index: 1;
-}
-
-/* copy number --k (1 = front, 3 = back): further back = smaller, tilts and
-   shifts more, and follows the mouse more slowly */
-.about__echo {
-  position: absolute;
-  inset: 0;
-  z-index: calc(var(--k) * -1);
-  pointer-events: none;
-  opacity: 0;
-  transform:
-    rotate(calc(var(--mx) * var(--k) * 4deg))
-    translateY(calc(var(--my) * var(--k) * 1vh))
-    scale(calc(1 - 0.05 * var(--k)));
-  transition:
-    opacity 0.2s ease,
-    transform calc(var(--k) * 0.05s) ease-out;
-}
-
-.about__link:hover .about__echo,
-.about__link:focus-visible .about__echo {
-  opacity: 1;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .about__echo {
-    display: none;
-  }
 }
 
 

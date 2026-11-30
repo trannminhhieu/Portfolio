@@ -1,6 +1,6 @@
 /**
  * English text for the site. vi.ts and ja.ts must have the same shape (see Translation).
- * Chapters are in the same order as PHOTOS in components/Frisbee.tsx.
+ * Chapters are in the same order as PHOTOS in pages/Frisbee.tsx.
  */
 const en = {
   /** the language switch: says what clicking it does, by the language it switches to */

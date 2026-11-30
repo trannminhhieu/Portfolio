@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import { useT } from "../../i18n";
-import "./Cassette.css";
+import "../../styles/Cassette.css";
 
 /**
  * The tape reels in the cassette window are drawn with radial gradients made of

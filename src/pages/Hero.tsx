@@ -1,7 +1,8 @@
-import HiCycle from "./ui/HiCycle";
-import Person from "./ui/Person";
+import HiCycle from "../components/ui/HiCycle";
+import Person from "../components/ui/Person";
+import ScrollHint from "../components/ui/ScrollHint";
 import { useT } from "../i18n";
-import "./Hero.css";
+import "../styles/Hero.css";
 
 export default function Hero({ tagline }: { tagline?: string }) {
   const t = useT();
@@ -19,10 +20,7 @@ export default function Hero({ tagline }: { tagline?: string }) {
         </h1>
         <p className="hero__tagline">{tagline ?? t.hero.tagline}</p>
       </div>
-      <div className="hero__scroll">
-        <span>{t.hero.scroll}</span>
-        <span className="hero__scroll-line" />
-      </div>
+      <ScrollHint label={t.hero.scroll} />
     </section>
   );
 }

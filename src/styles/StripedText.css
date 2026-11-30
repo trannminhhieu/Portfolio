@@ -1,0 +1,16 @@
+/* Text in horizontal color bands (see StripedText.tsx). The copies are
+   full-width so they wrap exactly like the text. */
+.striped-text {
+  position: relative;
+  display: inline-block;
+  isolation: isolate;
+}
+
+.striped-text__stripe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  overflow: hidden;
+  pointer-events: none;
+}

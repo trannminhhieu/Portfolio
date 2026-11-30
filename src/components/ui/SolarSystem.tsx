@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import "./SolarSystem.css";
+import "../../styles/SolarSystem.css";
 
 /**
  * Decorative animated solar system: the sun, four planets on dashed orbits,

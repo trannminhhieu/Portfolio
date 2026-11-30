@@ -1,0 +1,44 @@
+/* An enlarged photo in the middle of the screen (see Lightbox.tsx) */
+
+.lightbox__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100; /* above everything, the name tag included */
+  background: rgba(0, 0, 0, 0.9);
+  /* blur the page behind, so only the photo stands out */
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 101;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 24px;
+  box-sizing: border-box;
+  cursor: pointer;
+  outline: none;
+}
+
+.lightbox__img {
+  display: block;
+  max-width: min(100%, 1200px);
+  max-height: calc(100vh - 120px);
+  max-height: calc(100svh - 120px);
+  border-radius: 0.625em;
+  object-fit: contain;
+}
+
+.lightbox__caption {
+  margin: 0;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 14px;
+  letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.75);
+  text-align: center;
+}

@@ -5,24 +5,24 @@ Single-page portfolio, componentized so it's easy to grow.
 ## Structure
 
 ```
-portfolio/
-├── index.html
-├── package.json
-├── vite.config.js
-└── src/
-    ├── main.jsx              # React entry point
-    ├── App.jsx                # thin wrapper, renders Portfolio
-    ├── Portfolio.jsx          # page layout: NameTag + Hero + OptionsSection
-    ├── theme.js                # shared color tokens
-    ├── styles/
-    │   └── global.css          # fonts, scroll behavior, reduced-motion rules
-    └── components/
-        ├── NameTag.jsx          # fixed top-left name
-        ├── Hero.jsx             # centered greeting + tagline
-        ├── DataNetCanvas.jsx    # animated canvas behind the hero
-        ├── OptionsSection.jsx   # renders the list of Option rows
-        ├── Option.jsx           # a single "About Me / Gallery / Contact" row
-        └── HiCycle.jsx          # cycles just the "hi" word in the hero greeting
+src/
+├── main.tsx / App.tsx      # React entry, renders Portfolio
+├── Portfolio.tsx           # the page: lists the sections in order
+├── theme.ts                # shared color tokens
+├── styles/                 # all CSS, one file per component (Hero.css, Lightbox.css, …)
+│   └── global.css          # fonts, scroll behavior, shared keyframes
+├── i18n/                   # translations (en, vi, ja) and the language context
+├── pages/                  # one file per section of the page
+│   ├── Hero.tsx  AboutMe.tsx  FavThings.tsx  Frisbee.tsx  Quotes.tsx
+├── components/
+│   ├── NameTag.tsx  LanguageSwitch.tsx
+│   ├── ui/                 # reusable pieces, no section-specific styling
+│   │   ├── Person, SolarSystem, Cassette, HiCycle
+│   │   ├── StripedText, EchoLink, HighlightedText, ScrollHint
+│   │   └── Lightbox, ZoomableImage
+│   └── frisbee/            # parts only the Frisbee section uses (intro, chapter card)
+├── hooks/useScrollFade.ts  # scroll-driven fade in / hold / fade out
+└── utils/offsetIn.ts       # element position inside an ancestor
 ```
 
 ## Run it
@@ -45,6 +45,5 @@ const options = [
 ];
 ```
 
-For a whole new *kind* of section (not just another row), add a new file under
-`src/components/`, then import and drop it into `Portfolio.jsx`'s render tree
-next to `<Hero />` and `<OptionsSection />`.
+For a whole new section, add a file under `src/pages/` and drop it into
+`Portfolio.tsx`. Put any piece of it that could be reused in `src/components/ui/`.
