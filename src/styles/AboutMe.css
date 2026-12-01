@@ -2,10 +2,16 @@
 
 .about {
   position: relative;
-  height: 100vh;
-  height: 100dvh; /* svh: the visible height with the mobile address bar shown */
   background: #ffffff;
   color: #000000;
+}
+
+/* holds the pinned facts; its height is the scroll distance of the animation.
+   Anything after it in .about (e.g. <WorkStuffs />) scrolls in once the facts are done. */
+.about__stage {
+  position: relative;
+  height: 100vh;
+  height: 100dvh; /* dvh: the screen's current visible height */
 }
 
 .about__pin {
@@ -138,7 +144,7 @@
 
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .about {
+    .about__stage {
       /* extra height = scroll distance for the animation:
          the pinned screen itself, plus 3 facts × 1 screen each */
       height: 400vh;
