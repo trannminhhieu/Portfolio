@@ -1,20 +1,30 @@
-import Cassette from "../components/ui/Cassette";
+import Vinyl from "../components/ui/Vinyl";
+import ShapesArt from "../components/ui/ShapesArt";
 import "../styles/FavThings.css";
 
-/** Favourite things section. For now: a pure-CSS drawing of a mixtape. */
+/** Favourite things section. For now: a record sliding out of its sleeve. */
 export default function FavThings() {
   return (
-    <section id="fav-things" className="fav">
-      <Cassette />
+    <section id="fav-things" className="fav" aria-labelledby="fav-title">
+      <h2 id="fav-title" className="fav__title">
+        Favourite things
+      </h2>
 
-      {/* credit: the cassette drawing is adapted from this artist's CSS art */}
-      <a
-        className="fav__credit"
+      {/* sleeve art: coloured blocks that rearrange every few seconds,
+          with the section title printed on it like an album name */}
+      <Vinyl
+        title="Favourite things playlist"
+        size="large"
         href="https://youtube.com/playlist?list=PLG1C98Uca2a4&si=8cyrtDCY7SUFtFoL"
-        target="_blank"
-        rel="noopener noreferrer"
+        labelArt="rgb(155, 93, 229)"
       >
-      </a>
+        <ShapesArt />
+        <span className="fav__album-name" aria-hidden="true">
+          Favourite
+          <br />
+          mix!
+        </span>
+      </Vinyl>
     </section>
   );
 }

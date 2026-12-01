@@ -1,0 +1,206 @@
+/* Album sleeve + record that slides out and spins (see components/ui/Vinyl.tsx) */
+
+.album {
+  --album-size: 300px;
+  --vinyl-size: 280px;
+  --border-radius: 3px;
+  --cover-translate: -10px; /* sleeve nudge when open */
+  --cover-rotate: -2deg;
+  --vinyl-translate: 50%; /* how far the record slides out */
+  --vinyl-rotate: 360deg;
+  /* placeholder art, replaced by the `cover` prop */
+  --album-art: linear-gradient(135deg, #ff7a59, #ffb347 45%, #6a5acd);
+
+  position: relative;
+  display: block;
+  width: var(--album-size);
+  height: var(--album-size);
+  margin: 1rem 100px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.album:focus-visible {
+  outline: 2px solid #6a5acd;
+  outline-offset: 6px;
+}
+
+.album.small {
+  --album-size: 150px;
+  --vinyl-size: 130px;
+  --border-radius: 2px;
+  --cover-translate: -5px;
+  --cover-rotate: -1deg;
+}
+
+.album.large {
+  --album-size: 520px;
+  --vinyl-size: 485px;
+  --border-radius: 5px;
+  --cover-translate: -18px;
+  --cover-rotate: -2.5deg;
+  margin: 1rem 180px;
+}
+
+/* ---- sleeve ---- */
+
+.album .cover {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--border-radius);
+  overflow: hidden;
+  background: var(--album-art) center / cover no-repeat;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+  z-index: 2;
+  transition: transform 0.5s ease-in-out;
+}
+
+/* top shine */
+.album .cover::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 10%;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.4) 1%, transparent 50%);
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* worn corners and bottom shadow */
+.album .cover::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background:
+    linear-gradient(to top, rgba(0, 0, 0, 0.5), transparent 4%),
+    linear-gradient(
+      225deg,
+      rgba(162, 162, 162, 0.1) 0%,
+      rgba(162, 162, 162, 0.2) 4%,
+      rgba(255, 255, 255, 0.2) 6%,
+      rgba(255, 255, 255, 0.6) 7%,
+      rgba(255, 255, 255, 0.2) 7%,
+      rgba(218, 218, 218, 0.04) 7%,
+      transparent 6%
+    ),
+    linear-gradient(
+      45deg,
+      rgba(14, 14, 14, 0.7),
+      rgba(0, 0, 0, 0.5) 0%,
+      rgba(0, 0, 0, 0.2) 4%,
+      rgba(14, 14, 14, 0.2) 6%,
+      rgba(255, 255, 255, 0.3) 7%,
+      rgba(218, 218, 218, 0.4) 7%,
+      transparent 8%
+    );
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* ---- record ---- */
+
+.album .vinyl {
+  position: absolute;
+  top: calc((var(--album-size) - var(--vinyl-size)) / 2);
+  right: 0;
+  width: var(--vinyl-size);
+  height: var(--vinyl-size);
+  border-radius: 50%;
+  background:
+    conic-gradient(
+      from 50deg at 50% 50%,
+      transparent 46%,
+      rgba(255, 255, 255, 0.1) 48%,
+      rgba(255, 255, 255, 0.15) 51%,
+      transparent 56%
+    ),
+    conic-gradient(
+      from 225deg at 50% 50%,
+      transparent 46%,
+      rgba(255, 255, 255, 0.1) 48%,
+      rgba(255, 255, 255, 0.15) 51%,
+      transparent 56%
+    ),
+    repeating-radial-gradient(
+      circle,
+      rgba(120, 120, 120, 0.1) 0%,
+      rgba(192, 192, 192, 0.01) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    black;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transform: translateX(0) rotate(270deg);
+  transition: transform 0.5s ease-in-out;
+  box-shadow: 0 0 15px rgba(0, 0, 0, 0.5);
+  z-index: 1;
+}
+
+/* centre label shows the album art too */
+.album .vinyl-cover {
+  width: calc(var(--vinyl-size) / 2.8);
+  height: calc(var(--vinyl-size) / 2.8);
+  background: var(--label-art, var(--album-art)) center / cover no-repeat;
+  border-radius: 50%;
+  box-shadow: 0 0 0 5px black;
+}
+
+/* ---- open: on hover (mouse) or after a tap/click ---- */
+
+@media (hover: hover) {
+  .album:hover .cover {
+    transform: translateX(var(--cover-translate)) rotate(var(--cover-rotate));
+  }
+
+  .album:hover .vinyl {
+    transform: translateX(var(--vinyl-translate)) rotate(var(--vinyl-rotate));
+  }
+}
+
+.album.open .cover {
+  transform: translateX(var(--cover-translate)) rotate(var(--cover-rotate));
+}
+
+.album.open .vinyl {
+  transform: translateX(var(--vinyl-translate)) rotate(var(--vinyl-rotate));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .album .cover,
+  .album .vinyl {
+    transition: none;
+  }
+}
+
+/* tablets: large drops to normal size so the slid-out record still fits */
+@media (max-width: 900px), (max-height: 640px) {
+  .album.large {
+    --album-size: 300px;
+    --vinyl-size: 280px;
+    --cover-translate: -10px;
+    --cover-rotate: -2deg;
+    margin: 1rem 100px;
+  }
+}
+
+/* phones: shrink so the record still fits when it slides out */
+@media (max-width: 480px) {
+  .album,
+  .album.large {
+    --album-size: 200px;
+    --vinyl-size: 186px;
+    margin: 1rem 100px 1rem 0;
+  }
+}
