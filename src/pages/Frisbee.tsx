@@ -5,26 +5,82 @@ import ChapterCard from "../components/frisbee/ChapterCard";
 import { HANDOVER, INTRO_SLOTS, SCROLL_PER_SLOT } from "../components/frisbee/timing";
 import type { Chapter } from "../components/frisbee/types";
 import Lightbox from "../components/ui/Lightbox";
-import { useT } from "../i18n";
 import "../styles/Frisbee.css";
 
 export type { Chapter };
 
-/**
- * Photo of each chapter, oldest first, in the same order as the chapters'
- * texts in src/i18n/languages (en.ts, vi.ts, ja.ts). Leave an entry undefined for an empty frame.
- */
-const PHOTOS: (string | undefined)[] = [
-  `${import.meta.env.BASE_URL}frisbee/first-time-throwing.jpg`,
-  `${import.meta.env.BASE_URL}frisbee/learning-to-flick.jpg`,
-  `${import.meta.env.BASE_URL}frisbee/first-international-tournament.jpg`,
-  `${import.meta.env.BASE_URL}frisbee/the-mekong-cup.jpg`,
-  `${import.meta.env.BASE_URL}frisbee/Rsuit-2023.jpg`,
-  `${import.meta.env.BASE_URL}frisbee/pretty-cool.jpg`,
-  `${import.meta.env.BASE_URL}frisbee/Rsuit-2025.jpg`,
-  `${import.meta.env.BASE_URL}frisbee/banana-pickup.jpg`,
-  `${import.meta.env.BASE_URL}frisbee/third-time-the-charm.jpg`,
-  `${import.meta.env.BASE_URL}frisbee/still-throwing.jpg`,
+/** The story, oldest first. */
+const CHAPTERS: Chapter[] = [
+  {
+    year: "2020",
+    title: "The first throw",
+    text: "My first ever Ultimate game, didn't do much, but was very fun.",
+    image: `${import.meta.env.BASE_URL}frisbee/first-time-throwing.jpg`,
+    imageAlt: "Short description of the photo",
+  },
+  {
+    year: "2022",
+    title: "Learning to flick",
+    text: "The pickup games, the backhands that wobbled, the moment the forehand finally clicked, weird pose though.",
+    image: `${import.meta.env.BASE_URL}frisbee/learning-to-flick.jpg`,
+    imageAlt: "Short description of the photo",
+  },
+  {
+    year: "2023",
+    title: "First International tournament",
+    text: "The first tournament: Going to big Leagues. The nerves, a score, for team Vietnam.",
+    image: `${import.meta.env.BASE_URL}frisbee/first-international-tournament.jpg`,
+    imageAlt: "Short description of the photo",
+  },
+  {
+    year: "2023",
+    title: "The MeKong Cup",
+    text: "The dream team I joined, the people on it, and what Spirit of the Game started to mean to me.",
+    image: `${import.meta.env.BASE_URL}frisbee/the-mekong-cup.jpg`,
+    imageAlt: "Short description of the photo",
+  },
+  {
+    year: "2023",
+    title: "Rsuit",
+    text: "Captain of the Offense Line. Hot headed, no time to chill.",
+    image: `${import.meta.env.BASE_URL}frisbee/Rsuit-2023.jpg`,
+    imageAlt: "Short description of the photo",
+  },
+  {
+    year: "2024",
+    title: "Friendly match",
+    text: "Play with some amzing peoples. Learn to control myself.",
+    image: `${import.meta.env.BASE_URL}frisbee/pretty-cool.jpg`,
+    imageAlt: "Short description of the photo",
+  },
+  {
+    year: "2025",
+    title: "Rsuit, two years on",
+    text: "Clutching, although we lose that game, but we showed what we can do.",
+    image: `${import.meta.env.BASE_URL}frisbee/Rsuit-2025.jpg`,
+    imageAlt: "Short description of the photo",
+  },
+  {
+    year: "2025",
+    title: "Banana Pick up",
+    text: "Winner Winner Banana Dinner.",
+    image: `${import.meta.env.BASE_URL}frisbee/banana-pickup.jpg`,
+    imageAlt: "Short description of the photo",
+  },
+  {
+    year: "2026",
+    title: "Third place in RSUIT",
+    text: "Yeah...ah..., first half was good, but second half was sh*t. Third time the charms, manage to win.",
+    image: `${import.meta.env.BASE_URL}frisbee/third-time-the-charm.jpg`,
+    imageAlt: "Short description of the photo",
+  },
+  {
+    year: "Now",
+    title: "Still throwing",
+    text: "Where frisbee is in your life today, and what's next.",
+    image: `${import.meta.env.BASE_URL}frisbee/still-throwing.jpg`,
+    imageAlt: "Short description of the photo",
+  },
 ];
 
 /**
@@ -42,10 +98,7 @@ const PHOTOS: (string | undefined)[] = [
  *
  * Visitors who prefer reduced motion get the chapters stacked, nothing moves.
  */
-export default function Frisbee({ chapters: chaptersProp }: { chapters?: Chapter[] }) {
-  const { frisbee: text } = useT();
-  const chapters: Chapter[] =
-    chaptersProp ?? text.chapters.map((chapter, i) => ({ ...chapter, image: PHOTOS[i] }));
+export default function Frisbee({ chapters = CHAPTERS }: { chapters?: Chapter[] }) {
   const ref = useRef<HTMLElement>(null);
   const reduceMotion = useReducedMotion();
   // 0 when the pin starts (section top at the top of the screen),
@@ -101,7 +154,7 @@ export default function Frisbee({ chapters: chaptersProp }: { chapters?: Chapter
           ref={kickerRef}
           style={reduceMotion ? undefined : { opacity: kickerOpacity }}
         >
-          {text.label}
+          Frisbee
         </motion.p>
         <ol className="frisbee__chapters">
           {chapters.map((chapter, i) => (

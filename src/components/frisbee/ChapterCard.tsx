@@ -1,7 +1,6 @@
 import { motion, type MotionValue } from "motion/react";
 import ZoomableImage from "../ui/ZoomableImage";
 import { useScrollFade } from "../../hooks/useScrollFade";
-import { useT } from "../../i18n";
 import type { Chapter } from "./types";
 
 /**
@@ -36,7 +35,6 @@ export default function ChapterCard({
   /** clicking the photo enlarges it */
   onEnlarge: () => void;
 }) {
-  const { frisbee: text } = useT();
   const len = 1 / slots;
   const fade = useScrollFade(progress, slot * len, (slot + 1) * len, {
     stay: slot === slots - 1,
@@ -54,14 +52,14 @@ export default function ChapterCard({
           src={chapter.image}
           alt={chapter.imageAlt}
           layoutId={layoutId}
-          label={text.enlargePhoto(chapter.imageAlt ?? chapter.title)}
+          label={`Enlarge photo: ${chapter.imageAlt ?? chapter.title}`}
           away={enlarged}
           still={still}
           onOpen={onEnlarge}
         />
       ) : (
         <div className="frisbee__img frisbee__img--empty" aria-hidden="true">
-          {text.photoPlaceholder}
+          photo
         </div>
       )}
       <div className="frisbee__body">

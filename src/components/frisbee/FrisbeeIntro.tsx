@@ -2,8 +2,13 @@ import { useLayoutEffect, useRef, type RefObject } from "react";
 import { motion, useMotionValue, useTransform, type MotionValue } from "motion/react";
 import { useHiddenWhenFaded } from "../../hooks/useScrollFade";
 import { offsetIn } from "../../utils/offsetIn";
-import { useT } from "../../i18n";
 import { HANDOVER } from "./timing";
+
+/** The heading; its last word flies up and becomes the "Frisbee" label. */
+const HEADING_LEAD = "I REALLY LOVE";
+const HEADING_WORD = "FRISBEE";
+/** Smaller line that takes the heading's place once the word has flown up */
+const SUBLINE = "Let me tell you about my journey";
 
 /**
  * The opening of the Frisbee section, over the first two slices of the scroll:
@@ -29,7 +34,6 @@ export default function FrisbeeIntro({
   /** the label the word flies into */
   kickerRef: RefObject<HTMLElement | null>;
 }) {
-  const { frisbee: text } = useT();
   // point f of the intro, in slices: 0–1 is the first slice, 1–2 the second
   const at = (f: number) => f * slot;
 
@@ -87,8 +91,8 @@ export default function FrisbeeIntro({
   if (still) {
     return (
       <>
-        <h2 className="frisbee__heading">{`${text.headingLead} ${text.headingWord}`}</h2>
-        <p className="frisbee__subline">{text.subline}</p>
+        <h2 className="frisbee__heading">{`${HEADING_LEAD} ${HEADING_WORD}`}</h2>
+        <p className="frisbee__subline">{SUBLINE}</p>
       </>
     );
   }
@@ -97,21 +101,21 @@ export default function FrisbeeIntro({
     <div className="frisbee__intro">
       <motion.h2 className="frisbee__heading" style={{ opacity, y, visibility }}>
         <motion.span className="frisbee__heading-part" style={{ opacity: leadOpacity, y: leadY }}>
-          {text.headingLead}
+          {HEADING_LEAD}
         </motion.span>{" "}
         <motion.span
           ref={wordRef}
           className="frisbee__heading-part"
           style={{ x: wordX, y: wordY, scale: wordScale, opacity: wordOpacity }}
         >
-          {text.headingWord}
+          {HEADING_WORD}
         </motion.span>
       </motion.h2>
       <motion.p
         className="frisbee__subline"
         style={{ opacity: sublineOpacity, y: sublineY, visibility: sublineVisibility }}
       >
-        {text.subline}
+        {SUBLINE}
       </motion.p>
     </div>
   );

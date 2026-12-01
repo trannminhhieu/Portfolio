@@ -1,5 +1,4 @@
 import type { CSSProperties } from "react";
-import { useT } from "../../i18n";
 import "../../styles/Cassette.css";
 
 /**
@@ -19,13 +18,12 @@ const tapeStyle = {
 
 /** Pure-CSS drawing of a mixtape labelled "Summer 95 Radio Mix!". */
 export default function Cassette({ className = "" }: { className?: string }) {
-  const t = useT();
   return (
     <div
       className={`cassette ${className}`.trim()}
       style={tapeStyle}
       role="img"
-      aria-label={t.a11y.cassette}
+      aria-label="A cartoon of a cassette tape with the text 'Summer 95 Radio Mix!'"
     />
   );
 }
