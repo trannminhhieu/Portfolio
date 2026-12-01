@@ -84,71 +84,62 @@ const CHAPTERS: Chapter[] = [
 ];
 
 /**
- * My frisbee journey, told like the About section: the section is pinned
- * while you scroll and the chapters take turns in the middle of the screen.
- * A line runs down the middle; each chapter has its photo on one side of it
- * and its text on the other, switching sides every chapter (on phones the
- * line moves to the left and the text goes under the photo).
- * Each one fades in, holds, then fades out (upwards) before the next fades in;
- * the last one stays. SCROLL_PER_SLOT of scrolling per chapter.
+ * My frisbee journey.
  *
- * Before the first chapter there are two more screens (see FrisbeeIntro): a big
- * heading whose last word becomes the "Frisbee" label, then a smaller line
- * introducing the story. The line down the middle fades in as the intro leaves.
+ * It opens with two pinned screens (see FrisbeeIntro): a big heading whose
+ * last word flies up and becomes the "Frisbee" label, then a smaller line
+ * introducing the story. The label then stays at the top of the screen until
+ * the second-to-last chapter goes out past it, and fades out together with
+ * that chapter, before the last one.
  *
- * Visitors who prefer reduced motion get the chapters stacked, nothing moves.
+ * After that the chapters scroll by as a timeline: a line down the middle,
+ * each chapter with its photo on one side and its text on the other, switching
+ * sides every chapter (on phones the line moves to the left and the text goes
+ * under the photo). Each chapter fades in from below once it's mostly on
+ * screen, and fades out again as it leaves (see ChapterCard).
+ *
+ * Visitors who prefer reduced motion get everything stacked, nothing moves.
  */
 export default function Frisbee({ chapters = CHAPTERS }: { chapters?: Chapter[] }) {
-  const ref = useRef<HTMLElement>(null);
+  const introRef = useRef<HTMLDivElement>(null);
   const reduceMotion = useReducedMotion();
-  // 0 when the pin starts (section top at the top of the screen),
-  // 1 when it ends (section bottom at the bottom of the screen)
-  const { scrollYProgress } = useScroll({
-    target: ref,
+  // 0 when the intro's pin starts (its top at the top of the screen),
+  // 1 when it ends (its bottom at the bottom of the screen)
+  const { scrollYProgress: introProgress } = useScroll({
+    target: introRef,
     offset: ["start start", "end end"],
   });
-  const n = chapters.length;
-  // scroll slices: the intro's, then one per chapter
-  const slots = INTRO_SLOTS + n;
-  const slot = 1 / slots; // one slice, as a part of the whole scroll (0–1)
-  const introEnd = INTRO_SLOTS * slot;
-  // line: hidden during the intro, fades in as it leaves
-  const lineOpacity = useTransform(scrollYProgress, [introEnd - 0.2 * slot, introEnd], [0, 1]);
+  const slot = 1 / INTRO_SLOTS; // one intro slice, as a part of the intro's scroll (0–1)
   // label: takes over from the heading's "frisbee" once that word has flown
   // into its spot (see FrisbeeIntro)
   const kickerOpacity = useTransform(
-    scrollYProgress,
+    introProgress,
     [slot * HANDOVER[0], slot * HANDOVER[1]],
     [0, 1],
   );
   const pinRef = useRef<HTMLDivElement>(null);
+  const railRef = useRef<HTMLDivElement>(null);
   const kickerRef = useRef<HTMLParagraphElement>(null);
   // the chapter whose photo is enlarged (see Lightbox), if any
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const closePhoto = useCallback(() => setOpenIndex(null), []);
+  // the second-to-last chapter has gone out past the top: the label goes with
+  // it, so it's gone while the last chapter is still on screen
+  const [pastEnd, setPastEnd] = useState(false);
+  const labelLeavesWith = Math.max(chapters.length - 2, 0);
   const open = openIndex === null ? null : chapters[openIndex];
 
   return (
-    <section
-      id="frisbee"
-      ref={ref}
-      className={reduceMotion ? "frisbee frisbee--static" : "frisbee"}
-      // the pinned screen, plus the scroll distance for the intro and each chapter
-      style={reduceMotion ? undefined : { height: `${100 + slots * SCROLL_PER_SLOT}svh` }}
-    >
-      <div className="frisbee__pin" ref={pinRef}>
-        <FrisbeeIntro
-          progress={scrollYProgress}
-          slot={slot}
-          still={!!reduceMotion}
-          pinRef={pinRef}
-          kickerRef={kickerRef}
-        />
-        <motion.div
-          className="frisbee__line"
-          style={reduceMotion ? undefined : { opacity: lineOpacity }}
-          aria-hidden="true"
-        />
+    <section id="frisbee" className={reduceMotion ? "frisbee frisbee--static" : "frisbee"}>
+      {/* sticks to the top of the screen for the whole section, holding the label */}
+      <motion.div
+        className="frisbee__rail"
+        ref={railRef}
+        initial={false}
+        animate={{ opacity: pastEnd && !reduceMotion ? 0 : 1 }}
+        // same fade as the chapters' (see ChapterCard)
+        transition={{ duration: 0.6, ease: [0.25, 0.1, 0.25, 1] }}
+      >
         <motion.p
           className="frisbee__kicker"
           ref={kickerRef}
@@ -156,23 +147,41 @@ export default function Frisbee({ chapters = CHAPTERS }: { chapters?: Chapter[] 
         >
           Frisbee
         </motion.p>
-        <ol className="frisbee__chapters">
-          {chapters.map((chapter, i) => (
-            <ChapterCard
-              key={i}
-              chapter={chapter}
-              index={i}
-              slot={INTRO_SLOTS + i}
-              slots={slots}
-              progress={scrollYProgress}
-              still={!!reduceMotion}
-              layoutId={photoId(i)}
-              enlarged={openIndex === i}
-              onEnlarge={() => setOpenIndex(i)}
-            />
-          ))}
-        </ol>
+      </motion.div>
+
+      <div
+        className="frisbee__intro-track"
+        ref={introRef}
+        // the pinned screen, plus the scroll distance for the intro's slices
+        style={reduceMotion ? undefined : { height: `${100 + INTRO_SLOTS * SCROLL_PER_SLOT}svh` }}
+      >
+        <div className="frisbee__pin" ref={pinRef}>
+          <FrisbeeIntro
+            progress={introProgress}
+            slot={slot}
+            still={!!reduceMotion}
+            pinRef={pinRef}
+            railRef={railRef}
+            kickerRef={kickerRef}
+          />
+        </div>
       </div>
+
+      <ol className="frisbee__chapters">
+        {chapters.map((chapter, i) => (
+          <ChapterCard
+            key={i}
+            chapter={chapter}
+            index={i}
+            still={!!reduceMotion}
+            layoutId={photoId(i)}
+            enlarged={openIndex === i}
+            onEnlarge={() => setOpenIndex(i)}
+            onPassedChange={i === labelLeavesWith ? setPastEnd : undefined}
+          />
+        ))}
+      </ol>
+
       <Lightbox
         image={open ? { src: open.image, alt: open.imageAlt } : null}
         layoutId={openIndex === null ? undefined : photoId(openIndex)}
