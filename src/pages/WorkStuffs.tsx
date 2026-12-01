@@ -1,4 +1,5 @@
 import Floppy from "../components/ui/Floppy";
+import TechStack from "../components/TechStack";
 import "../styles/WorkStuffs.css";
 
 type Project = {
@@ -107,6 +108,9 @@ export default function WorkStuffs({
           );
         })}
       </ul>
+
+      <p className="work__kicker work__kicker--stack">Tech stack</p>
+      <TechStack />
     </div>
   );
 }

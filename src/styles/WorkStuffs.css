@@ -194,3 +194,8 @@ a.tape {
     transform: translateY(0);
   }
 }
+
+/* "Tech stack" heading above the badges (components/TechStack), spaced off the tapes */
+.work__kicker--stack {
+  margin-top: clamp(48px, 10vh, 112px);
+}

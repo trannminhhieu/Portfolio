@@ -1,0 +1,39 @@
+/* Badge wall at the end of Work stuffs (see WorkStuffs.tsx). The badges are
+   images from shields.io (components/TechStack.tsx builds their URLs). */
+
+.stack {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 1100px;
+}
+
+.stack li {
+  display: flex;
+}
+
+/* shields draws for-the-badge 28px tall; they're SVGs, so scale them freely */
+.stack__badge {
+  display: block;
+  height: clamp(26px, 2.4vw, 32px);
+  width: auto;
+  /* lets the white Matplotlib badge show on the white page */
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+
+/* ---------- Scroll-in: same rise as the tapes (keyframes in WorkStuffs.css) ---------- */
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .stack {
+      animation: work-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 10% entry 90%;
+    }
+  }
+}
