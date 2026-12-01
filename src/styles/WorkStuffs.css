@@ -1,0 +1,201 @@
+/* Sits in .about after the pinned facts (see AboutMe.css). */
+
+/* ---------- Layout ---------- */
+
+.work {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: clamp(48px, 10vh, 120px) clamp(24px, 6vw, 96px);
+  box-sizing: border-box;
+}
+
+/* ---------- "04 — These days I'm a …" (same look as the About facts) ---------- */
+
+.work__intro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: clamp(48px, 10vh, 112px);
+}
+
+.work__label {
+  margin: 0;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: clamp(14px, 3.6vw, 20px);
+  color: rgba(0, 0, 0, 0.5);
+}
+
+.work__role {
+  margin: 0;
+  font-family: "Fraunces", serif;
+  font-weight: 500;
+  font-size: clamp(32px, min(9vw, 14vh), 128px);
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+
+.work__where {
+  margin: 0;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: clamp(14px, 3vw, 18px);
+}
+
+/* same look as the "About me" kicker */
+.work__kicker {
+  margin: 0 0 clamp(24px, 4vh, 40px);
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(0, 0, 0, 0.5);
+}
+
+/* section title: the kicker look, with the same gap below as "About me" */
+.work__title {
+  margin-bottom: clamp(24px, 5vh, 56px);
+  font-weight: 400;
+}
+
+/* ---------- Tapes ---------- */
+
+.work__tapes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: clamp(24px, 4vw, 48px);
+  width: 100%;
+  max-width: 1100px;
+}
+
+.work__item {
+  /* 3 per row on wide screens, 1 on phones */
+  flex: 0 1 280px;
+  min-width: 0;
+}
+
+.tape {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  color: inherit;
+  text-decoration: none;
+  outline: none;
+  cursor: default;
+}
+a.tape {
+  cursor: pointer;
+}
+
+/* the disk is components/ui/Floppy, drawn in units of --u (290u wide).
+   The shell is a size container, so 1u = 1/290 of the tile's width. */
+.tape__shell {
+  display: block;
+  width: 100%;
+  container-type: inline-size;
+}
+
+.tape__shell .tape__body {
+  --u: calc(100cqw / 290);
+  transform: rotate(var(--tilt, 0deg));
+  transition: transform 0.3s ease;
+}
+
+/* a slight, different tilt per tape, like they were tossed on a desk */
+.work__item:nth-child(3n + 1) .tape__body { --tilt: -3deg; }
+.work__item:nth-child(3n + 2) .tape__body { --tilt: 2deg; }
+.work__item:nth-child(3n + 3) .tape__body { --tilt: -1deg; }
+
+.tape__note {
+  max-width: 280px;
+  font-family: "Inter", sans-serif;
+  font-size: 15px;
+  line-height: 1.45;
+  color: rgba(0, 0, 0, 0.75);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.tape__stack {
+  display: block;
+  margin-top: 6px;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 12px;
+  color: rgba(0, 0, 0, 0.5);
+}
+
+/* the project name and year for screen readers (the label itself is decorative) */
+.work__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- Hover / focus ---------- */
+
+.tape:hover .tape__body,
+.tape:focus-visible .tape__body {
+  transform: rotate(0deg) translateY(-6px);
+}
+
+.tape:focus-visible .tape__body {
+  outline: 3px solid #e8590c;
+  outline-offset: 4px;
+}
+
+/* where you can hover, the note shows up on hover; on touch screens it is always shown */
+@media (hover: hover) {
+  .tape__note {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  .tape:hover .tape__note,
+  .tape:focus-visible .tape__note {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---------- Scroll-in ----------
+   The intro and the tapes rise in as they enter the screen. Same guards as the
+   About animation: only with scroll-driven animations and without reduced motion. */
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .work__title,
+    .work__intro,
+    .work__item {
+      animation: work-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 10% entry 90%;
+    }
+  }
+}
+
+@keyframes work-rise {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* "Tech stack" heading above the badges (components/TechStack), spaced off the tapes */
+.work__kicker--stack {
+  margin-top: clamp(48px, 10vh, 112px);
+}

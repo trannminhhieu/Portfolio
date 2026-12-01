@@ -1,7 +1,6 @@
 import { useRef } from "react";
 import { useScroll } from "motion/react";
 import HighlightedText from "../components/ui/HighlightedText";
-import { useT } from "../i18n";
 import "../styles/Quotes.css";
 
 export type QuotesProps = {
@@ -14,13 +13,11 @@ export type QuotesProps = {
  * A quote in handwriting with a highlighter stroke that follows the scroll:
  * it sweeps over the text as the quote moves up into the middle of the
  * screen, and goes back when you scroll back up (see HighlightedText).
- *
- * The default quote and author come from the translations (src/i18n).
  */
-export default function Quotes(props: QuotesProps) {
-  const t = useT();
-  const quote = props.quote ?? t.quotes.quote;
-  const author = props.author ?? t.quotes.author;
+export default function Quotes({
+  quote = "I love what I'm doing, hope you like it too.",
+  author = "Someone wise",
+}: QuotesProps) {
   const ref = useRef<HTMLQuoteElement>(null);
   // 0 when the quote's top comes up past 85% of the screen's height,
   // 1 when its middle reaches the middle of the screen

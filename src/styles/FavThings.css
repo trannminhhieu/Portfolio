@@ -1,4 +1,4 @@
-/* Favourite things section: white, with the cassette in the middle */
+/* Favourite things section: white, with the record in the middle */
 
 .fav {
   position: relative;
@@ -6,62 +6,40 @@
   min-height: 100svh;
   overflow: hidden;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
   background: #ffffff;
 }
 
-/* credit link, drawn as a YouTube logo (its text is hidden but read by screen readers) */
-.fav__credit {
-  z-index: 2;
-  display: block;
-  width: 100px;
-  height: 70px;
+/* section title: same look as the "Work stuffs" / "About me" kicker */
+.fav__title {
+  margin: 0 0 clamp(24px, 5vh, 56px);
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(0, 0, 0, 0.5);
+}
+
+/* the title again, printed on the album sleeve (bottom-left, like an album name).
+   Sized from the sleeve (--album-size, set by Vinyl.css) so it scales with it.
+   White + difference blend keeps it readable over the shifting colours. */
+.fav__album-name {
   position: absolute;
-  bottom: 30px;
-  right: 30px;
-  background: red;
-  border-radius: 50% / 11%;
-  transition: transform 0.5s;
-  font-size: 0;
-}
-
-.fav__credit:hover,
-.fav__credit:focus {
-  transform: scale(1.1);
-}
-
-.fav__credit::before {
-  content: "";
-  display: block;
-  position: absolute;
-  top: 7.5%;
-  left: -6%;
-  width: 112%;
-  height: 85%;
-  background: red;
-  border-radius: 9% / 50%;
-}
-
-.fav__credit::after {
-  content: "";
-  display: block;
-  position: absolute;
-  top: 20px;
-  left: 40px;
-  width: 45px;
-  height: 30px;
-  border: 15px solid transparent;
-  box-sizing: border-box;
-  border-left: 30px solid white;
-}
-
-/* smaller credit logo on phones */
-@media (max-width: 600px), (max-height: 450px) {
-  .fav__credit {
-    bottom: 16px;
-    right: 16px;
-    scale: 0.7;
-    transform-origin: bottom right;
-  }
+  z-index: 3; /* above the shapes */
+  left: 6%;
+  bottom: 6%;
+  margin: 0;
+  font-family: "Oswald", sans-serif;
+  font-size: calc(var(--album-size) * 0.11);
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: 0.02em;
+  text-align: left;
+  text-transform: uppercase;
+  color: white;
+  mix-blend-mode: difference;
+  pointer-events: none;
 }

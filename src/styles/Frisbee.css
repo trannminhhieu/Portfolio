@@ -1,6 +1,6 @@
-/* Frisbee story: pinned like AboutMe, chapters take turns in the middle.
+/* Frisbee story: a pinned intro, then the chapters scroll by as a timeline.
    A line runs down the center; photo on one side, text on the other.
-   The fades are driven by scroll from Frisbee.tsx and components/frisbee (motion). */
+   The animations are set from pages/Frisbee.tsx and components/frisbee (motion). */
 
 /* ---------- Layout ---------- */
 
@@ -8,11 +8,16 @@
   --line: #808080; /* same grey as the labels (black at 50% on white) */
   --gap: clamp(32px, 5vw, 64px); /* space between the line's two sides */
   position: relative;
-  /* height is set inline: one screen per chapter */
   background: #ffffff;
   color: #000000;
 }
 
+/* the intro's scroll distance; its height is set inline */
+.frisbee__intro-track {
+  position: relative;
+}
+
+/* the intro's screen, pinned while its track scrolls by */
 .frisbee__pin {
   position: sticky;
   top: 0;
@@ -28,19 +33,16 @@
   overflow: clip;
 }
 
-/* the line: full height, exactly in the middle */
-.frisbee__line {
-  position: absolute;
+/* zero height, stuck to the top of the screen for the whole section: holds
+   the label, which stays put while the chapters scroll under it */
+.frisbee__rail {
+  position: sticky;
   top: 0;
-  bottom: 0;
-  left: 50%;
-  width: 2px;
-  margin-left: -1px;
-  background: var(--line);
+  z-index: 5;
+  height: 0;
 }
 
-/* sits on the line: a white background cuts the line behind it */
-/* near the top of the screen, on the line */
+/* near the top of the screen, on the line; a white background cuts the line */
 .frisbee__kicker {
   position: absolute;
   top: clamp(24px, 6vh, 56px);
@@ -109,20 +111,37 @@
   display: inline-block;
 }
 
-/* all chapters in the same spot, so they can take turns */
+/* the timeline: chapters one after another, the line down the middle */
 .frisbee__chapters {
-  display: grid;
-  width: min(100%, 84em); /* wide, so each half (and its photo) can be big */
-  margin: 0;
-  padding: 0;
+  --side: clamp(24px, 6vw, 96px); /* space at the screen's sides */
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(96px, 24vh, 240px);
+  box-sizing: border-box;
+  /* wide, so each half (and its photo) can be big */
+  max-width: calc(84em + 2 * var(--side));
+  margin: 0 auto;
+  padding: clamp(64px, 16vh, 160px) var(--side) clamp(96px, 30vh, 320px);
   list-style: none;
+}
+
+/* the line: the timeline's full height, exactly in the middle */
+.frisbee__chapters::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--line);
 }
 
 /* ---------- Chapter: text left, photo right (--flip: the other way round) ---------- */
 
 .frisbee__chapter {
   position: relative;
-  grid-area: 1 / 1;
   display: grid;
   grid-template-columns: 1fr 1fr;
   column-gap: var(--gap);
@@ -220,17 +239,29 @@
     --line-x: 24px; /* line's distance from the left edge */
   }
 
-  .frisbee__pin {
-    align-items: stretch;
-    padding: 0 20px 0 calc(var(--line-x) + 24px);
+  .frisbee__chapters {
+    padding-left: calc(var(--line-x) + 24px);
+    padding-right: 20px;
   }
 
-  /* starts below the name tag in the top-left corner, fading in */
-  .frisbee__line {
-    top: 72px;
+  .frisbee__chapters::before {
     left: var(--line-x);
-    -webkit-mask-image: linear-gradient(transparent, #000 48px);
-    mask-image: linear-gradient(transparent, #000 48px);
+  }
+
+  /* the line runs through the name tag's corner here: cover that bit of it
+     (the name tag itself sits above the rail) */
+  .frisbee__rail::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: calc(var(--line-x) - 4px);
+    width: 10px;
+    height: 64px;
+    background: #ffffff;
+  }
+
+  .frisbee--static .frisbee__rail::before {
+    display: none;
   }
 
   /* left-aligned with the chapters, just below the name tag */
@@ -278,13 +309,20 @@
   }
 }
 
-/* ---------- Reduced motion: chapters stacked, nothing pinned ---------- */
+/* ---------- Reduced motion: nothing pinned or stuck ---------- */
+
+.frisbee--static .frisbee__rail {
+  position: relative;
+  height: auto;
+  display: flex;
+  justify-content: center;
+  padding-top: clamp(64px, 12vh, 120px);
+}
 
 .frisbee--static .frisbee__pin {
   position: static;
   height: auto;
-  padding-top: clamp(64px, 12vh, 120px);
-  padding-bottom: clamp(64px, 12vh, 120px);
+  padding-top: clamp(32px, 6vh, 64px);
 }
 
 /* the heading above the chapters, in the flow */
@@ -296,16 +334,10 @@
   margin-bottom: 1.5em;
 }
 
-.frisbee--static .frisbee__chapters {
-  display: flex;
-  flex-direction: column;
-  gap: 5em;
-}
-
 .frisbee--static .frisbee__kicker {
   position: relative;
   top: auto;
   left: auto;
   right: auto;
-  margin-bottom: 48px;
+  margin: 0;
 }

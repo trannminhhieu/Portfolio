@@ -28,12 +28,6 @@
   line-height: 1.5;
 }
 
-/* Gochi Hand has no Vietnamese accents, so Vietnamese gets another handwriting font
-   (<html lang> is set by the language switch, see src/i18n) */
-:lang(vi) .quote__text {
-  font-family: "Shantell Sans", cursive;
-}
-
 .quote__author {
   margin-top: 1.5em;
   font-family: "IBM Plex Mono", monospace;

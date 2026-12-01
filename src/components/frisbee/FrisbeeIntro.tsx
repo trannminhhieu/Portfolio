@@ -2,11 +2,16 @@ import { useLayoutEffect, useRef, type RefObject } from "react";
 import { motion, useMotionValue, useTransform, type MotionValue } from "motion/react";
 import { useHiddenWhenFaded } from "../../hooks/useScrollFade";
 import { offsetIn } from "../../utils/offsetIn";
-import { useT } from "../../i18n";
 import { HANDOVER } from "./timing";
 
+/** The heading; its last word flies up and becomes the "Frisbee" label. */
+const HEADING_LEAD = "I REALLY LOVE";
+const HEADING_WORD = "FRISBEE";
+/** Smaller line that takes the heading's place once the word has flown up */
+const SUBLINE = "Let me tell you about my journey";
+
 /**
- * The opening of the Frisbee section, over the first two slices of the scroll:
+ * The opening of the Frisbee section, pinned over two slices of scrolling:
  * 1. The big heading fades in from below and holds, like AboutMe's facts.
  * 2. "I really love" fades out upwards while "frisbee" shrinks and flies up
  *    into the "Frisbee" label's spot, and crossfades into the label.
@@ -18,18 +23,24 @@ export default function FrisbeeIntro({
   slot,
   still,
   pinRef,
+  railRef,
   kickerRef,
 }: {
+  /** the intro's scroll, 0–1 */
   progress: MotionValue<number>;
-  /** length of one scroll slice (0–1); the intro owns the first two */
+  /** length of one slice of it (0–1) */
   slot: number;
   still: boolean;
-  /** the pinned screen: positions are measured inside it */
+  /** the pinned screen the heading is in */
   pinRef: RefObject<HTMLElement | null>;
+  /**
+   * the sticky strip holding the label; it sticks to the top of the screen
+   * just like the pinned screen, so positions in the two line up
+   */
+  railRef: RefObject<HTMLElement | null>;
   /** the label the word flies into */
   kickerRef: RefObject<HTMLElement | null>;
 }) {
-  const { frisbee: text } = useT();
   // point f of the intro, in slices: 0–1 is the first slice, 1–2 the second
   const at = (f: number) => f * slot;
 
@@ -64,13 +75,16 @@ export default function FrisbeeIntro({
     const word = wordRef.current;
     const kicker = kickerRef.current;
     const pin = pinRef.current;
-    if (!word || !kicker || !pin) return;
+    const rail = railRef.current;
+    if (!word || !kicker || !pin || !rail) return;
     // where the word must go and how much it must shrink so that it lands
     // exactly on the label's text; re-measured when anything changes size
-    // (screen size, fonts loading)
+    // (screen size, fonts loading). The pin and the rail both stick to the
+    // top-left of the screen, so the word's spot in the pin and the label's
+    // spot in the rail are in the same coordinates.
     const measure = () => {
       const w = offsetIn(word, pin);
-      const k = offsetIn(kicker, pin);
+      const k = offsetIn(kicker, rail);
       const cs = getComputedStyle(kicker);
       const padLeft = parseFloat(cs.paddingLeft);
       const textWidth = kicker.offsetWidth - padLeft - parseFloat(cs.paddingRight);
@@ -82,13 +96,13 @@ export default function FrisbeeIntro({
     const observer = new ResizeObserver(measure);
     [pin, word, kicker].forEach((el) => observer.observe(el));
     return () => observer.disconnect();
-  }, [still, pinRef, kickerRef, dx, dy, ds]);
+  }, [still, pinRef, railRef, kickerRef, dx, dy, ds]);
 
   if (still) {
     return (
       <>
-        <h2 className="frisbee__heading">{`${text.headingLead} ${text.headingWord}`}</h2>
-        <p className="frisbee__subline">{text.subline}</p>
+        <h2 className="frisbee__heading">{`${HEADING_LEAD} ${HEADING_WORD}`}</h2>
+        <p className="frisbee__subline">{SUBLINE}</p>
       </>
     );
   }
@@ -97,21 +111,21 @@ export default function FrisbeeIntro({
     <div className="frisbee__intro">
       <motion.h2 className="frisbee__heading" style={{ opacity, y, visibility }}>
         <motion.span className="frisbee__heading-part" style={{ opacity: leadOpacity, y: leadY }}>
-          {text.headingLead}
+          {HEADING_LEAD}
         </motion.span>{" "}
         <motion.span
           ref={wordRef}
           className="frisbee__heading-part"
           style={{ x: wordX, y: wordY, scale: wordScale, opacity: wordOpacity }}
         >
-          {text.headingWord}
+          {HEADING_WORD}
         </motion.span>
       </motion.h2>
       <motion.p
         className="frisbee__subline"
         style={{ opacity: sublineOpacity, y: sublineY, visibility: sublineVisibility }}
       >
-        {text.subline}
+        {SUBLINE}
       </motion.p>
     </div>
   );
